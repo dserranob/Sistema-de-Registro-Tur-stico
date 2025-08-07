@@ -1,0 +1,1432 @@
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema de Registro Turístico</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #1976D2;
+            --secondary-color: #FFA726;
+            --background-color: #f8f9fa;
+            --text-color: #2c3e50;
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--background-color);
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: var(--text-color);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            background: #fff;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+            outline: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+        }
+
+        .btn-whatsapp {
+            background-color: #25D366;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1565c0;
+        }
+
+        .btn-secondary:hover {
+            background-color: #FF9800;
+        }
+
+        .btn-whatsapp:hover {
+            background-color: #128C7E;
+        }
+
+        #map {
+            height: 400px;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+
+        .location-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 5px;
+        }
+
+        .emergency-alert {
+            background: #ff4444;
+            color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin: 20px 0;
+            display: none;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .emergency-button {
+            background-color: #ff4444;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .emergency-button:hover {
+            background-color: #cc0000;
+        }
+
+        .emergency-contacts {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+
+        .success-message {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .tour-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .tour-icon {
+            font-size: 24px;
+            color: var(--primary-color);
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .weather-info {
+            background: linear-gradient(135deg, #00B4DB, #0083B0);
+            color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .tour-description {
+            display: none;
+            padding: 10px;
+            background: #f9f9f9;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
+
+        .image-upload-container {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px dashed #ccc;
+            border-radius: var(--border-radius);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .image-upload-container:hover {
+            border-color: var(--primary-color);
+        }
+
+        .image-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .image-preview img:hover {
+            transform: scale(1.05);
+        }
+
+        #imageUpload {
+            display: none;
+        }
+
+        .upload-btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-block;
+            margin: 10px 0;
+            transition: background-color 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            background-color: #1565c0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            margin: auto;
+            margin-top: 50px;
+        }
+
+        .modal-content img {
+            max-width: 100%;
+            max-height: 80vh;
+            display: block;
+            margin: auto;
+        }
+
+        .close {
+            position: absolute;
+            top: -30px;
+            right: 0;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        .camera-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 10px 0;
+        }
+
+        .camera-controls {
+            display: none;
+            gap: 10px;
+            justify-content: center;
+            margin: 10px 0;
+        }
+
+        .camera-controls button {
+            padding: 10px 20px;
+        }
+
+        #cameraFeed {
+            border-radius: var(--border-radius);
+            background-color: #000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo-container">
+            <img src="logo.png" alt="Tourism System Logo" class="logo">
+            <h1>Sistema de Registro Turístico</h1>
+        </div>
+        
+        <div class="weather-info" id="weatherInfo">
+            <i class="fas fa-cloud-sun"></i> Cargando información del clima...
+        </div>
+
+        <form id="tourForm">
+            <div class="form-group">
+                <label for="nombre">Nombre Completo:</label>
+                <input type="text" id="nombre" required>
+            </div>
+
+            <div class="form-group">
+                <label for="tour">Tour:</label>
+                <select id="tour" required onchange="showTourDescription()">
+                    <option value="">Seleccione un tour</option>
+                    <option value="city">Tour por la Ciudad</option>
+                    <option value="adventure">Tour de Aventura</option>
+                    <option value="cultural">Tour Cultural</option>
+                    <option value="gastronomy">Tour Gastronómico</option>
+                </select>
+                <div id="tourDescription" class="tour-description"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="fecha">Fecha:</label>
+                <input type="date" id="fecha" required>
+            </div>
+
+            <div class="form-group">
+                <label for="telefono">Teléfono:</label>
+                <input type="tel" id="telefono" required>
+            </div>
+
+            <div class="form-group">
+                <label for="total">Total a Pagar:</label>
+                <input type="number" id="total" required>
+            </div>
+
+            <div class="form-group">
+                <label for="deposito">Monto del Depósito:</label>
+                <input type="number" id="deposito" required>
+            </div>
+
+            <div class="form-group">
+                <label for="saldo">Saldo Pendiente:</label>
+                <input type="number" id="saldo" readonly>
+            </div>
+
+            <div class="location-info">
+                <h3><i class="fas fa-map-marker-alt"></i> Tu ubicación actual:</h3>
+                <p id="locationCoords"></p>
+                <div id="distanceInfo" style="margin-top: 10px; color: #1976D2;">
+                    <i class="fas fa-walking"></i> Distancia al próximo punto: <span id="nextPointDistance">Calculando...</span>
+                </div>
+            </div>
+
+            <div id="map"></div>
+
+            <div class="tour-info" style="margin: 20px 0; padding: 15px; background: #e8f5e9; border-radius: 8px;">
+                <h3><i class="fas fa-info-circle"></i> Información del Tour</h3>
+                <div id="tourInfo">
+                    <p>Selecciona un tour para ver los detalles del recorrido</p>
+                </div>
+                <div id="tourProgress" style="margin-top: 10px;">
+                    <div class="progress-bar" style="height: 20px; background: #ddd; border-radius: 10px; overflow: hidden;">
+                        <div id="progressIndicator" style="width: 0%; height: 100%; background: #4CAF50; transition: width 0.3s ease;"></div>
+                    </div>
+                    <p style="text-align: center; margin-top: 5px;">Progreso del tour: <span id="progressPercentage">0%</span></p>
+                </div>
+            </div>
+
+            <!-- Add Emergency Alert Section -->
+            <div class="emergency-alert" id="emergencyAlert">
+                <h3><i class="fas fa-exclamation-triangle"></i> ¡ALERTA DE EMERGENCIA!</h3>
+                <p>Se ha enviado una señal de emergencia con tu ubicación actual.</p>
+                <div class="emergency-contacts">
+                    <strong>Contactos de emergencia:</strong>
+                    <p>Guía Turístico: <span id="tourGuideContact">+1234567890</span></p>
+                    <p>Central de Emergencias: 911</p>
+                </div>
+            </div>
+
+            <button type="button" class="emergency-button" onclick="sendEmergencyAlert()">
+                <i class="fas fa-exclamation-circle"></i> 
+                ¡Estoy Perdido! - Enviar Alerta de Emergencia
+            </button>
+
+            <div class="image-upload-container">
+                <h3><i class="fas fa-camera"></i> Fotos del Tour</h3>
+                <div class="camera-buttons">
+                    <label for="imageUpload" class="upload-btn">
+                        <i class="fas fa-upload"></i> Subir Imágenes
+                    </label>
+                    <button type="button" class="upload-btn" onclick="openCamera()">
+                        <i class="fas fa-camera"></i> Tomar Foto
+                    </button>
+                </div>
+                <input type="file" id="imageUpload" multiple accept="image/*">
+                <video id="cameraFeed" style="display: none; width: 100%; max-width: 500px; margin: 20px auto;"></video>
+                <canvas id="photoCanvas" style="display: none;"></canvas>
+                <div class="camera-controls" style="display: none; text-align: center; margin: 10px 0;">
+                    <button class="btn-primary" onclick="takePhoto()">
+                        <i class="fas fa-camera"></i> Capturar
+                    </button>
+                    <button class="btn-secondary" onclick="closeCamera()">
+                        <i class="fas fa-times"></i> Cerrar
+                    </button>
+                </div>
+                <div class="image-preview" id="imagePreview"></div>
+            </div>
+
+            <div class="loading-spinner" id="loadingSpinner"></div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i> Guardar Datos
+                </button>
+                <button type="button" class="btn-secondary" onclick="generatePDF()">
+                    <i class="fas fa-file-pdf"></i> Generar PDF
+                </button>
+                <button type="button" class="btn-whatsapp" onclick="shareLocation()">
+                    <i class="fab fa-whatsapp"></i> Compartir Ubicación
+                </button>
+                <button type="button" class="btn-primary" onclick="startTour()" id="startTourBtn">
+                    <i class="fas fa-play"></i> Iniciar Tour
+                </button>
+            </div>
+        </form>
+
+        <div id="successMessage" class="success-message">
+            Datos guardados correctamente
+        </div>
+    </div>
+
+    <div id="imageModal" class="modal">
+        <span class="close">&times;</span>
+        <div class="modal-content">
+            <img id="modalImage" src="" alt="Preview">
+        </div>
+    </div>
+
+<script type="module">
+// Initialize currentPosition globally
+let currentPosition = null;
+let map = null;
+let marker = null;
+let watchId = null;
+let stream = null;
+let tourPath = null;
+let tourMarkers = [];
+let activeTour = false;
+let tourStartTime = null;
+let nextPointIndex = 0;
+
+// Fix initializeTourRoutes function with better null handling
+function initializeTourRoutes() {
+    // Use a default position if currentPosition is null
+    const basePosition = currentPosition || { lat: 40.7128, lng: -74.0060 };
+    
+    return {
+        city: [
+            {lat: basePosition.lat, lng: basePosition.lng},
+            {lat: basePosition.lat + 0.01, lng: basePosition.lng + 0.01},
+            {lat: basePosition.lat - 0.01, lng: basePosition.lng - 0.02},
+            {lat: basePosition.lat, lng: basePosition.lng}
+        ],
+        adventure: [
+            {lat: basePosition.lat, lng: basePosition.lng},
+            {lat: basePosition.lat + 0.02, lng: basePosition.lng + 0.02},
+            {lat: basePosition.lat + 0.03, lng: basePosition.lng - 0.01},
+            {lat: basePosition.lat, lng: basePosition.lng}
+        ],
+        cultural: [
+            {lat: basePosition.lat, lng: basePosition.lng},
+            {lat: basePosition.lat - 0.01, lng: basePosition.lng + 0.02},
+            {lat: basePosition.lat - 0.02, lng: basePosition.lng - 0.01},
+            {lat: basePosition.lat, lng: basePosition.lng}
+        ],
+        gastronomy: [
+            {lat: basePosition.lat, lng: basePosition.lng},
+            {lat: basePosition.lat + 0.01, lng: basePosition.lng - 0.01},
+            {lat: basePosition.lat - 0.01, lng: basePosition.lng - 0.01},
+            {lat: basePosition.lat, lng: basePosition.lng}
+        ]
+    };
+}
+
+function initializeTourPoints() {
+    // Use a default position if currentPosition is null
+    const basePosition = currentPosition || { lat: 40.7128, lng: -74.0060 };
+    
+    return {
+        city: [
+            { position: {lat: basePosition.lat + 0.01, lng: basePosition.lng + 0.01}, title: 'Plaza Principal' },
+            { position: {lat: basePosition.lat - 0.01, lng: basePosition.lng - 0.02}, title: 'Catedral' }
+        ],
+        adventure: [
+            { position: {lat: basePosition.lat + 0.02, lng: basePosition.lng + 0.02}, title: 'Punto de Escalada' },
+            { position: {lat: basePosition.lat + 0.03, lng: basePosition.lng - 0.01}, title: 'Mirador' }
+        ],
+        cultural: [
+            { position: {lat: basePosition.lat - 0.01, lng: basePosition.lng + 0.02}, title: 'Museo' },
+            { position: {lat: basePosition.lat - 0.02, lng: basePosition.lng - 0.01}, title: 'Teatro' }
+        ],
+        gastronomy: [
+            { position: {lat: basePosition.lat + 0.01, lng: basePosition.lng - 0.01}, title: 'Restaurante Local' },
+            { position: {lat: basePosition.lat - 0.01, lng: basePosition.lng - 0.01}, title: 'Mercado' }
+        ]
+    };
+}
+
+// Fix getWeatherInfo function - remove async/await
+function getWeatherInfo() {
+    if (!currentPosition) return;
+    try {
+        // Note: This would need a real API key to work
+        const weatherInfo = document.getElementById('weatherInfo');
+        if (weatherInfo) {
+            weatherInfo.innerHTML = `
+                <i class="fas fa-cloud-sun"></i> 
+                Clima actual: 22°C - Parcialmente nublado
+                <br>
+                Humedad: 65% | Viento: 15 km/h
+            `;
+        }
+    } catch (error) {
+        console.error('Error al obtener el clima:', error);
+        const weatherInfo = document.getElementById('weatherInfo');
+        if (weatherInfo) {
+            weatherInfo.innerHTML = `
+                <i class="fas fa-cloud-sun"></i> 
+                Clima actual: No disponible
+            `;
+        }
+    }
+}
+
+// Update tour change handler
+document.getElementById('tour').addEventListener('change', function() {
+    const selectedTour = this.value;
+    if (!selectedTour) return;
+
+    // Update tour path and markers only if map is initialized
+    if (map) {
+        // Clear previous tour elements
+        if (tourPath) tourPath.setMap(null);
+        tourMarkers.forEach(marker => marker.setMap(null));
+        tourMarkers = [];
+
+        const tourRoutes = initializeTourRoutes();
+        const tourPoints = initializeTourPoints();
+
+        // Draw new tour path
+        tourPath = new google.maps.Polyline({
+            path: tourRoutes[selectedTour],
+            geodesic: true,
+            strokeColor: '#FF0000',
+            strokeOpacity: 1.0,
+            strokeWeight: 2,
+            map: map
+        });
+
+        // Add tour point markers
+        tourPoints[selectedTour].forEach(point => {
+            const marker = new google.maps.Marker({
+                position: point.position,
+                map: map,
+                title: point.title,
+                icon: {
+                    url: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png'
+                }
+            });
+
+            const infoWindow = new google.maps.InfoWindow({
+                content: `<div style="padding: 10px;"><h3>${point.title}</h3></div>`
+            });
+
+            marker.addListener('click', () => {
+                infoWindow.open(map, marker);
+            });
+
+            tourMarkers.push(marker);
+        });
+
+        // Fit bounds to show all markers
+        const bounds = new google.maps.LatLngBounds();
+        tourRoutes[selectedTour].forEach(point => bounds.extend(point));
+        map.fitBounds(bounds);
+    }
+    
+    // Always update the tour description
+    showTourDescription();
+});
+
+// Fix showTourDescription function with better error handling
+function showTourDescription() {
+    const tourSelect = document.getElementById('tour');
+    const descriptionDiv = document.getElementById('tourDescription');
+    
+    if (!tourSelect || !descriptionDiv) return;
+    
+    const descriptions = {
+        city: `<p><i class="fas fa-city"></i> Tour por la Ciudad</p>
+               <ul>
+                 <li>Duración: 3 horas</li>
+                 <li>Visita a lugares históricos</li>
+                 <li>Plazas principales</li>
+                 <li>Edificios emblemáticos</li>
+               </ul>`,
+        adventure: `<p><i class="fas fa-hiking"></i> Tour de Aventura</p>
+                    <ul>
+                      <li>Duración: 5 horas</li>
+                      <li>Senderismo</li>
+                      <li>Escalada básica</li>
+                      <li>Vistas panorámicas</li>
+                    </ul>`,
+        cultural: `<p><i class="fas fa-landmark"></i> Tour Cultural</p>
+                   <ul>
+                     <li>Duración: 4 horas</li>
+                     <li>Museos principales</li>
+                     <li>Galerías de arte</li>
+                     <li>Sitios históricos</li>
+                   </ul>`,
+        gastronomy: `<p><i class="fas fa-utensils"></i> Tour Gastronómico</p>
+                     <ul>
+                       <li>Duración: 4 horas</li>
+                       <li>Restaurantes locales</li>
+                       <li>Mercados tradicionales</li>
+                       <li>Degustaciones</li>
+                     </ul>`
+    };
+
+    if (tourSelect.value && descriptions[tourSelect.value]) {
+        descriptionDiv.style.display = 'block';
+        descriptionDiv.innerHTML = descriptions[tourSelect.value];
+    } else {
+        descriptionDiv.style.display = 'none';
+        descriptionDiv.innerHTML = '';
+    }
+
+    // Update tour info section with better error handling
+    const tourInfo = document.getElementById('tourInfo');
+    if (tourInfo && tourSelect.value) {
+        try {
+            const tourPoints = initializeTourPoints();
+            const points = tourPoints[tourSelect.value];
+            if (points && points.length > 0) {
+                let pointsHtml = '<ul style="list-style-type: none; padding: 0;">';
+                points.forEach(point => {
+                    pointsHtml += `<li style="margin: 10px 0;"><i class="fas fa-map-marker-alt"></i> ${point.title}</li>`;
+                });
+                pointsHtml += '</ul>';
+                tourInfo.innerHTML = pointsHtml;
+            } else {
+                tourInfo.innerHTML = '<p>Información del tour no disponible</p>';
+            }
+        } catch (error) {
+            console.error('Error updating tour info:', error);
+            tourInfo.innerHTML = '<p>Error al cargar información del tour</p>';
+        }
+    } else if (tourInfo) {
+        tourInfo.innerHTML = '<p>Selecciona un tour para ver los detalles del recorrido</p>';
+    }
+}
+
+// Initialize map and geolocation
+function initMap() {
+    if (!navigator.geolocation) {
+        alert('Tu navegador no soporta geolocalización');
+        // Initialize map with default location
+        const defaultLocation = { lat: 40.7128, lng: -74.0060 };
+        map = new google.maps.Map(document.getElementById('map'), {
+            center: defaultLocation,
+            zoom: 15,
+            mapTypeId: 'roadmap',
+            mapTypeControl: true,
+            fullscreenControl: true,
+            streetViewControl: true
+        });
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            currentPosition = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude
+            };
+
+            const mapElement = document.getElementById('map');
+            if (mapElement) {
+                map = new google.maps.Map(mapElement, {
+                    center: currentPosition,
+                    zoom: 15,
+                    mapTypeId: 'roadmap',
+                    mapTypeControl: true,
+                    fullscreenControl: true,
+                    streetViewControl: true
+                });
+
+                marker = new google.maps.Marker({
+                    position: currentPosition,
+                    map: map,
+                    title: 'Tu ubicación',
+                    animation: google.maps.Animation.DROP
+                });
+
+                const infoWindow = new google.maps.InfoWindow({
+                    content: 'Tu ubicación actual'
+                });
+
+                marker.addListener('click', () => {
+                    infoWindow.open(map, marker);
+                });
+            }
+
+            updateLocationDisplay();
+            startLocationWatch();
+            getWeatherInfo();
+        },
+        (error) => {
+            console.error('Error al obtener la ubicación:', error);
+            alert('No se puede obtener tu ubicación. Usando ubicación por defecto.');
+            
+            // Use default location
+            const defaultLocation = { lat: 40.7128, lng: -74.0060 };
+            currentPosition = defaultLocation;
+            
+            const mapElement = document.getElementById('map');
+            if (mapElement) {
+                map = new google.maps.Map(mapElement, {
+                    center: defaultLocation,
+                    zoom: 15,
+                    mapTypeId: 'roadmap',
+                    mapTypeControl: true,
+                    fullscreenControl: true,
+                    streetViewControl: true
+                });
+            }
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 5000,
+            maximumAge: 0
+        }
+    );
+}
+
+function startLocationWatch() {
+    if (!navigator.geolocation) return;
+    
+    watchId = navigator.geolocation.watchPosition(
+        (position) => {
+            currentPosition = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude
+            };
+            
+            if (marker && map) {
+                marker.setPosition(currentPosition);
+                map.panTo(currentPosition);
+            }
+            
+            updateLocationDisplay();
+            getWeatherInfo();
+            
+            if (activeTour) {
+                updateTourProgress();
+            }
+        },
+        (error) => {
+            console.error('Error al seguir la ubicación:', error);
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 5000,
+            maximumAge: 0
+        }
+    );
+}
+
+function updateLocationDisplay() {
+    const locationCoords = document.getElementById('locationCoords');
+    if (locationCoords && currentPosition) {
+        locationCoords.innerHTML = `
+            <i class="fas fa-map-marker-alt"></i> Latitud: ${currentPosition.lat.toFixed(6)}<br>
+            <i class="fas fa-map-marker-alt"></i> Longitud: ${currentPosition.lng.toFixed(6)}
+        `;
+    }
+}
+
+// Make sure to expose initMap to window for Google Maps callback
+window.initMap = initMap;
+
+// Cleanup function to stop watching position when leaving the page
+window.addEventListener('beforeunload', () => {
+    if (watchId) {
+        navigator.geolocation.clearWatch(watchId);
+    }
+});
+
+function calculateBalance() {
+    const total = parseFloat(document.getElementById('total').value) || 0;
+    const deposito = parseFloat(document.getElementById('deposito').value) || 0;
+    const saldo = total - deposito;
+    document.getElementById('saldo').value = saldo.toFixed(2);
+}
+
+document.getElementById('total').addEventListener('input', calculateBalance);
+document.getElementById('deposito').addEventListener('input', calculateBalance);
+
+// Add form submission handler
+document.getElementById('tourForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        nombre: document.getElementById('nombre').value,
+        tour: document.getElementById('tour').value,
+        fecha: document.getElementById('fecha').value,
+        telefono: document.getElementById('telefono').value,
+        total: document.getElementById('total').value,
+        deposito: document.getElementById('deposito').value,
+        saldo: document.getElementById('saldo').value,
+        location: currentPosition,
+        timestamp: new Date().toISOString()
+    };
+    
+    // Store in localStorage
+    localStorage.setItem('tourData', JSON.stringify(formData));
+    
+    // Show success message
+    const successMessage = document.getElementById('successMessage');
+    if (successMessage) {
+        successMessage.style.display = 'block';
+        setTimeout(() => {
+            successMessage.style.display = 'none';
+        }, 3000);
+    }
+    
+    console.log('Form data saved:', formData);
+});
+
+// Add image upload handler
+document.getElementById('imageUpload').addEventListener('change', handleImageUpload);
+
+function handleImageUpload(event) {
+    const files = event.target.files;
+    const preview = document.getElementById('imagePreview');
+    
+    if (!preview) return;
+    
+    for (const file of files) {
+        if (file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.alt = 'Tour photo';
+                img.onclick = function() {
+                    showImageModal(e.target.result);
+                };
+                preview.appendChild(img);
+                
+                // Store image in localStorage
+                const tourData = JSON.parse(localStorage.getItem('tourData') || '{}');
+                if (!tourData.images) tourData.images = [];
+                tourData.images.push(e.target.result);
+                localStorage.setItem('tourData', JSON.stringify(tourData));
+            };
+            
+            reader.readAsDataURL(file);
+        }
+    }
+}
+
+function showImageModal(src) {
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImage');
+    if (modal && modalImg) {
+        modal.style.display = "block";
+        modalImg.src = src;
+    }
+}
+
+// Fix modal close handler with null check
+const closeButton = document.querySelector('.close');
+if (closeButton) {
+    closeButton.addEventListener('click', function() {
+        const modal = document.getElementById('imageModal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    });
+}
+
+// Close modal when clicking outside
+window.addEventListener('click', function(event) {
+    const modal = document.getElementById('imageModal');
+    if (event.target === modal) {
+        modal.style.display = 'none';
+    }
+});
+
+function generatePDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    
+    const data = JSON.parse(localStorage.getItem('tourData') || '{}');
+    
+    doc.setFontSize(16);
+    doc.text('Registro de Tour Turístico', 20, 20);
+    
+    doc.setFontSize(12);
+    doc.text(`Nombre: ${data.nombre || 'N/A'}`, 20, 40);
+    doc.text(`Tour: ${data.tour || 'N/A'}`, 20, 50);
+    doc.text(`Fecha: ${data.fecha || 'N/A'}`, 20, 60);
+    doc.text(`Teléfono: ${data.telefono || 'N/A'}`, 20, 70);
+    doc.text(`Total: $${data.total || 'N/A'}`, 20, 80);
+    doc.text(`Depósito: $${data.deposito || 'N/A'}`, 20, 90);
+    doc.text(`Saldo Pendiente: $${data.saldo || 'N/A'}`, 20, 100);
+
+    if (currentPosition) {
+        doc.text(`Ubicación: ${currentPosition.lat.toFixed(6)}, ${currentPosition.lng.toFixed(6)}`, 20, 110);
+    }
+
+    // Add images if they exist
+    if (data.images && data.images.length > 0) {
+        doc.addPage();
+        doc.text('Fotos del Tour:', 20, 20);
+        
+        let yPosition = 40;
+        data.images.forEach((image, index) => {
+            if (yPosition > 250) {
+                doc.addPage();
+                yPosition = 40;
+            }
+            try {
+                doc.addImage(image, 'JPEG', 20, yPosition, 170, 100);
+                yPosition += 120;
+            } catch (e) {
+                console.error('Error adding image to PDF:', e);
+            }
+        });
+    }
+    
+    doc.save('registro-tour.pdf');
+}
+
+// Fix sendEmergencyAlert function with better null checks
+function sendEmergencyAlert() {
+    // Check if current position is available
+    if (!currentPosition) {
+        alert('Por favor espere a que se cargue la ubicación o actualice la página');
+        return;
+    }
+
+    if (confirm('¿Estás seguro de que deseas enviar una alerta de emergencia?')) {
+        const emergencyAlert = document.getElementById('emergencyAlert');
+        if (emergencyAlert) {
+            emergencyAlert.style.display = 'block';
+        }
+        
+        // Get tourist data safely with null checks
+        const nombreInput = document.getElementById('nombre');
+        const tourInput = document.getElementById('tour');
+        const telefonoInput = document.getElementById('telefono');
+        
+        const touristName = nombreInput ? nombreInput.value || 'No especificado' : 'No especificado';
+        const tourType = tourInput ? tourInput.value || 'No especificado' : 'No especificado';
+        const phoneNumber = telefonoInput ? telefonoInput.value || 'No especificado' : 'No especificado';
+        
+        // Get current location data
+        const locationData = {
+            coords: currentPosition,
+            timestamp: new Date().toISOString(),
+            tourist: touristName,
+            tour: tourType,
+            phone: phoneNumber
+        };
+
+        // Simulate sending alert to emergency services
+        console.log('Emergency Alert Sent:', locationData);
+
+        // Create emergency message for WhatsApp
+        const emergencyMessage = `
+🚨 ALERTA DE EMERGENCIA 🚨
+Turista: ${locationData.tourist}
+Tour: ${locationData.tour}
+Teléfono: ${locationData.phone}
+Ubicación: https://www.google.com/maps?q=${locationData.coords.lat},${locationData.coords.lng}
+Fecha y Hora: ${new Date().toLocaleString()}
+`;
+
+        // Get tour guide contact safely
+        const tourGuideContact = document.getElementById('tourGuideContact');
+        const phoneContact = tourGuideContact ? tourGuideContact.textContent : '911';
+
+        // Open WhatsApp with emergency message
+        const whatsappUrl = `https://wa.me/${phoneContact}?text=${encodeURIComponent(emergencyMessage)}`;
+        window.open(whatsappUrl, '_blank');
+
+        try {
+            // Add a marker for the emergency location if map is available
+            if (map && currentPosition) {
+                new google.maps.Marker({
+                    position: currentPosition,
+                    map: map,
+                    icon: {
+                        path: google.maps.SymbolPath.CIRCLE,
+                        scale: 10,
+                        fillColor: '#ff4444',
+                        fillOpacity: 1,
+                        strokeColor: '#cc0000',
+                        strokeWeight: 2
+                    },
+                    title: 'Ubicación de Emergencia'
+                });
+
+                // Center map on emergency location
+                map.setCenter(currentPosition);
+                map.setZoom(18);
+            }
+        } catch (error) {
+            console.error('Error adding emergency marker:', error);
+        }
+    }
+}
+
+async function openCamera() {
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { 
+                facingMode: 'environment'
+            }, 
+            audio: false 
+        });
+        
+        const video = document.getElementById('cameraFeed');
+        const controls = document.querySelector('.camera-controls');
+        
+        if (video && controls) {
+            video.srcObject = stream;
+            video.style.display = 'block';
+            controls.style.display = 'flex';
+            video.play();
+        }
+    } catch (err) {
+        console.error('Error accessing camera:', err);
+        alert('No se pudo acceder a la cámara. Por favor, verifica los permisos.');
+    }
+}
+
+function closeCamera() {
+    const video = document.getElementById('cameraFeed');
+    const controls = document.querySelector('.camera-controls');
+    
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+    }
+    
+    if (video) video.style.display = 'none';
+    if (controls) controls.style.display = 'none';
+}
+
+function takePhoto() {
+    const video = document.getElementById('cameraFeed');
+    const canvas = document.getElementById('photoCanvas');
+    const preview = document.getElementById('imagePreview');
+    
+    if (!video || !canvas || !preview) return;
+    
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    
+    const context = canvas.getContext('2d');
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    
+    const imageUrl = canvas.toDataURL('image/jpeg');
+    
+    const img = document.createElement('img');
+    img.src = imageUrl;
+    img.alt = 'Tour photo';
+    img.onclick = function() {
+        showImageModal(imageUrl);
+    };
+    preview.appendChild(img);
+    
+    const tourData = JSON.parse(localStorage.getItem('tourData') || '{}');
+    if (!tourData.images) tourData.images = [];
+    tourData.images.push(imageUrl);
+    localStorage.setItem('tourData', JSON.stringify(tourData));
+    
+    closeCamera();
+}
+
+// Fix startTour function with better error handling
+function startTour() {
+    const tourSelect = document.getElementById('tour');
+    if (!tourSelect || !tourSelect.value) {
+        alert('Por favor selecciona un tour antes de comenzar');
+        return;
+    }
+
+    activeTour = !activeTour;
+    const startButton = document.getElementById('startTourBtn');
+    
+    if (!startButton) return;
+    
+    if (activeTour) {
+        tourStartTime = new Date();
+        startButton.innerHTML = '<i class="fas fa-stop"></i> Detener Tour';
+        startButton.style.backgroundColor = '#ff4444';
+        if (currentPosition) {
+            updateTourProgress();
+        }
+        startLocationTracking();
+    } else {
+        startButton.innerHTML = '<i class="fas fa-play"></i> Iniciar Tour';
+        startButton.style.backgroundColor = '';
+        stopLocationTracking();
+    }
+}
+
+function updateTourProgress() {
+    if (!activeTour || !currentPosition) return;
+
+    try {
+        const tourRoutes = initializeTourRoutes();
+        const tourSelect = document.getElementById('tour');
+        if (!tourSelect || !tourSelect.value) return;
+        
+        const selectedTour = tourSelect.value;
+        const route = tourRoutes[selectedTour];
+        
+        if (!route || route.length === 0) return;
+
+        const totalDistance = calculateTotalDistance(route);
+        const coveredDistance = calculateCoveredDistance(route, currentPosition);
+        const progress = totalDistance > 0 ? (coveredDistance / totalDistance) * 100 : 0;
+        
+        const progressIndicator = document.getElementById('progressIndicator');
+        const progressPercentage = document.getElementById('progressPercentage');
+        
+        if (progressIndicator) {
+            progressIndicator.style.width = `${Math.min(progress, 100)}%`;
+        }
+        if (progressPercentage) {
+            progressPercentage.textContent = `${Math.round(Math.min(progress, 100))}%`;
+        }
+
+        if (nextPointIndex < route.length - 1) {
+            const nextPoint = route[nextPointIndex + 1];
+            if (nextPoint) {
+                const distanceToNext = calculateDistance(
+                    currentPosition,
+                    { lat: nextPoint.lat, lng: nextPoint.lng }
+                );
+                const nextPointDistance = document.getElementById('nextPointDistance');
+                if (nextPointDistance) {
+                    nextPointDistance.textContent = `${distanceToNext.toFixed(2)} metros`;
+                }
+            }
+        }
+
+        if (progress > 98) {
+            completeTour();
+        }
+    } catch (error) {
+        console.error('Error updating tour progress:', error);
+    }
+}
+
+function calculateDistance(point1, point2) {
+    const R = 6371e3; // Earth's radius in meters
+    const φ1 = point1.lat * Math.PI/180;
+    const φ2 = point2.lat * Math.PI/180;
+    const Δφ = (point2.lat - point1.lat) * Math.PI/180;
+    const Δλ = (point2.lng - point1.lng) * Math.PI/180;
+
+    const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+            Math.cos(φ1) * Math.cos(φ2) *
+            Math.sin(Δλ/2) * Math.sin(Δλ/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+    return R * c;
+}
+
+function calculateTotalDistance(route) {
+    let total = 0;
+    for (let i = 0; i < route.length - 1; i++) {
+        total += calculateDistance(route[i], route[i + 1]);
+    }
+    return total;
+}
+
+function calculateCoveredDistance(route, currentPos) {
+    let covered = 0;
+    for (let i = 0; i < nextPointIndex; i++) {
+        covered += calculateDistance(route[i], route[i + 1]);
+    }
+    if (nextPointIndex < route.length - 1) {
+        covered += calculateDistance(route[nextPointIndex], currentPos);
+    }
+    return covered;
+}
+
+function completeTour() {
+    activeTour = false;
+    const duration = tourStartTime ? Math.round((new Date() - tourStartTime) / 1000 / 60) : 0;
+    alert(`¡Felicitaciones! Has completado el tour en ${duration} minutos.`);
+    
+    const startButton = document.getElementById('startTourBtn');
+    if (startButton) {
+        startButton.innerHTML = '<i class="fas fa-play"></i> Iniciar Tour';
+        startButton.style.backgroundColor = '';
+    }
+    stopLocationTracking();
+}
+
+function startLocationTracking() {
+    if (!navigator.geolocation) return;
+    
+    if (watchId) {
+        navigator.geolocation.clearWatch(watchId);
+    }
+    watchId = navigator.geolocation.watchPosition(
+        (position) => {
+            currentPosition = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude
+            };
+            
+            if (marker && map) {
+                marker.setPosition(currentPosition);
+                map.panTo(currentPosition);
+            }
+            
+            updateLocationDisplay();
+            getWeatherInfo();
+            
+            if (activeTour) {
+                updateTourProgress();
+            }
+        },
+        (error) => {
+            console.error('Error al seguir la ubicación:', error);
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 5000,
+            maximumAge: 0
+        }
+    );
+}
+
+function stopLocationTracking() {
+    if (watchId) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+    }
+}
+
+// Fix shareLocation function with better error handling
+function shareLocation() {
+    if (!currentPosition) {
+        alert('No se ha podido obtener la ubicación actual. Por favor, espera a que se cargue.');
+        return;
+    }
+    
+    const mapsUrl = `https://www.google.com/maps?q=${currentPosition.lat},${currentPosition.lng}`;
+    const tourData = JSON.parse(localStorage.getItem('tourData') || '{}');
+    let message = `Mi ubicación actual: ${mapsUrl}`;
+    
+    if (tourData.images && tourData.images.length > 0) {
+        message += '\n\nFotos del tour también disponibles!';
+    }
+    
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+}
+
+// Expose all necessary functions to window object for HTML event handlers
+window.openCamera = openCamera;
+window.closeCamera = closeCamera;
+window.takePhoto = takePhoto;
+window.generatePDF = generatePDF;
+window.sendEmergencyAlert = sendEmergencyAlert;
+window.shareLocation = shareLocation;
+window.showImageModal = showImageModal;
+window.handleImageUpload = handleImageUpload;
+window.startTour = startTour;
+window.showTourDescription = showTourDescription;
+
+// Initialize the application with better error handling
+document.addEventListener('DOMContentLoaded', function() {
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    const fechaInput = document.getElementById('fecha');
+    if (fechaInput) {
+        fechaInput.min = today;
+    }
+    
+    // Load saved data if available
+    try {
+        const savedData = JSON.parse(localStorage.getItem('tourData') || '{}');
+        const nombreInput = document.getElementById('nombre');
+        const tourInput = document.getElementById('tour');
+        const fechaInput = document.getElementById('fecha');
+        const telefonoInput = document.getElementById('telefono');
+        
+        if (savedData.nombre && nombreInput) {
+            nombreInput.value = savedData.nombre;
+        }
+        if (savedData.tour && tourInput) {
+            tourInput.value = savedData.tour;
+            showTourDescription();
+        }
+        if (savedData.fecha && fechaInput) {
+            fechaInput.value = savedData.fecha;
+        }
+        if (savedData.telefono && telefonoInput) {
+            telefonoInput.value = savedData.telefono;
+        }
+        if (savedData.total) {
+            document.getElementById('total').value = savedData.total;
+        }
+        if (savedData.deposito) {
+            document.getElementById('deposito').value = savedData.deposito;
+        }
+        calculateBalance();
+        
+        // Load saved images
+        if (savedData.images && savedData.images.length > 0) {
+            const preview = document.getElementById('imagePreview');
+            if (preview) {
+                savedData.images.forEach(imageUrl => {
+                    const img = document.createElement('img');
+                    img.src = imageUrl;
+                    img.alt = 'Tour photo';
+                    img.onclick = function() {
+                        showImageModal(imageUrl);
+                    };
+                    preview.appendChild(img);
+                });
+            }
+        }
+    } catch (error) {
+        console.error('Error loading saved data:', error);
+    }
+});
+
+</script>
+
+<!-- Replace YOUR_GOOGLE_MAPS_API_KEY with a valid API key -->
+<script async defer
+    src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap">
+</script>
+
+</body>
+</html>
